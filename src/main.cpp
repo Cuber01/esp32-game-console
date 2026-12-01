@@ -52,7 +52,7 @@ void mainLoop() {
 
 extern "C" void app_main(void) {
     sfx.Init();
-    sfx.PlayAppleSound();
+    sfx.PlaySound(SOUND_APPLE);
 }
 
 

@@ -4,6 +4,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include <stdio.h>
+#include "freertos/queue.h"
 
 void Buzzer::stopSoundCallback(void *arg)
 {
@@ -28,7 +29,7 @@ void Buzzer::Init() {
         .channel        = LEDC_CHANNEL_0,
         .intr_type      = LEDC_INTR_DISABLE,
         .timer_sel      = LEDC_TIMER_0,
-        .duty           = 0,
+        .duty           = 0, // DUTY = HOW LONG SQUARE FUNCTION STAYS HIGH
         .hpoint         = 0
     };
     ledc_channel_config(&ledc_channel);
@@ -38,24 +39,47 @@ void Buzzer::Init() {
         .name     = "sound_stop"
     };
     esp_timer_create(&timer_args, &soundTimer);
+
+    soundQueue = xQueueCreate(4, sizeof(SoundEffect));
+    xTaskCreate(&Buzzer::workerTask, "BuzzerTask", 2048, this, 5, nullptr);
 }
 
-void Buzzer::PlayAppleSound() {
-    playSound(1000, 200);
+void Buzzer::PlaySound(SoundEffect sfx) {
+    xQueueSend(soundQueue, &sfx, 0);
 }
 
-void Buzzer::PlayDeathSound() {
-    playSound(2000, 200);
-}
+void Buzzer::workerTask(void *pvParameters) {
+    // Recover the class instance pointer
+    Buzzer *self = static_cast<Buzzer *>(pvParameters);
+    SoundEffect currentSfx;
 
+    while (true) {
+        if (xQueueReceive(self->soundQueue, &currentSfx, portMAX_DELAY) == pdTRUE) {
+            for (size_t index = 0; index < currentSfx.Length; index++) {
+                // If there's a new sound, stop playing old one
+                if (uxQueueMessagesWaiting(self->soundQueue) > 0) {
+                    break;
+                }
 
-void Buzzer::playSound(uint32_t freqHz, uint32_t durationMs) {
-    esp_timer_stop(soundTimer);
+                uint32_t freq = currentSfx.Steps[index].FreqHz;
+                uint32_t dur  = currentSfx.Steps[index].DurationMs;
 
-    ledc_set_freq(LEDC_LOW_SPEED_MODE, LEDC_TIMER_0, freqHz);
-    ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, 512);
-    ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
+                if (freq == 0) {
+                    ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, 0);
+                } else {
+                    ledc_set_freq(LEDC_LOW_SPEED_MODE, LEDC_TIMER_0, freq);
+                    ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, 512);
+                }
+                ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
 
-    // esp_timer takes microseconds, so multiply ms by 1000
-    esp_timer_start_once(soundTimer, (uint64_t)durationMs * 1000);
+                vTaskDelay(pdMS_TO_TICKS(dur));
+            }
+
+            // If no more sounds, set duration to 0 so nothing is played
+            if (uxQueueMessagesWaiting(self->soundQueue) == 0) {
+                ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, 0);
+                ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
+            }
+        }
+    }
 }
