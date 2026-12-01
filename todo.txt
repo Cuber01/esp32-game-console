@@ -34,5 +34,5 @@ amount: 4 chunks / frame
 height: 80px
 width: 240px
 
-We need to allocate it on
+check all gnd connections - something is off about them
 

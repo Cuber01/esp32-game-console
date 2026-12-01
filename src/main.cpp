@@ -4,13 +4,18 @@
 #include "screen_driver/Colors.h"
 #include "screen_driver/ST7789.h"
 #include <stdio.h>
+#include <driver/gpio.h>
+
+#include "Buzzer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "esp_system.h"
+
 
 int frameDelay = 100;
 
 ST7789 gfx = ST7789();
+Buzzer sfx = Buzzer();
+
 void renderFrame() {
     gfx.DrawText(0, 0, "APPLES: ");
     char applesBuffer[8];
@@ -46,11 +51,8 @@ void mainLoop() {
 }
 
 extern "C" void app_main(void) {
-    mainInit();
-
-    while (true) {
-        mainLoop();
-    }
+    sfx.Init();
+    sfx.PlayAppleSound();
 }
 
 
