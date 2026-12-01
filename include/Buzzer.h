@@ -13,6 +13,7 @@ typedef struct {
 typedef struct {
     const ToneStep *Steps;
     size_t Length;
+    uint8_t priority;
 } SoundEffect;
 
 const ToneStep TONE_APPLE[] = {
@@ -23,7 +24,8 @@ const ToneStep TONE_APPLE[] = {
 
 const SoundEffect SOUND_APPLE = {
     .Steps = TONE_APPLE,
-    .Length = sizeof(TONE_APPLE) / sizeof(ToneStep)
+    .Length = sizeof(TONE_APPLE) / sizeof(ToneStep),
+    .priority = 1
 };
 
 const ToneStep TONE_DEATH[] = {
@@ -34,7 +36,27 @@ const ToneStep TONE_DEATH[] = {
 
 const SoundEffect SOUND_DEATH = {
     .Steps = TONE_DEATH,
-    .Length = sizeof(TONE_DEATH) / sizeof(ToneStep)
+    .Length = sizeof(TONE_DEATH) / sizeof(ToneStep),
+    .priority = 2
+};
+
+const ToneStep TONE_STEP_LEFT[] = {
+    {480, 12}
+};
+const ToneStep TONE_STEP_RIGHT[] = {
+    {540, 12}
+};
+
+const SoundEffect SOUND_STEP_LEFT  = {
+    .Steps = TONE_STEP_LEFT,
+    .Length = 1,
+    .priority = 0
+};
+
+const SoundEffect SOUND_STEP_RIGHT = {
+    .Steps = TONE_STEP_RIGHT,
+    .Length = 1,
+    .priority = 0
 };
 
 #define BUZZER_PIN 4

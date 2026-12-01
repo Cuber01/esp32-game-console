@@ -14,7 +14,6 @@
 int frameDelay = 100;
 
 ST7789 gfx = ST7789();
-Buzzer sfx = Buzzer();
 
 void renderFrame() {
     gfx.DrawText(0, 0, "APPLES: ");
@@ -43,7 +42,7 @@ void mainInit() {
 }
 
 void mainLoop() {
-    if (IsRunning()) {
+    while (true) {
         gameLoop();
         gfx.Update();
         vTaskDelay(pdMS_TO_TICKS(frameDelay));
@@ -51,8 +50,10 @@ void mainLoop() {
 }
 
 extern "C" void app_main(void) {
-    sfx.Init();
-    sfx.PlaySound(SOUND_APPLE);
+    mainInit();
+    while (true) {
+        mainLoop();
+    }
 }
 
 
