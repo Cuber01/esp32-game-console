@@ -15,22 +15,22 @@ int frameCounter = 0;
 Buzzer sfx = Buzzer();
 
 void handleInput(char input, bool grow);
-
 void draw()
 {
-   placeSnakeOnMap();
-   mapSet(CurrentApple.x, CurrentApple.y, APPLE_SYMBOL);
+    if (IsInBounds(CurrentApple)) {
+        mapSet(CurrentApple.x, CurrentApple.y, APPLE_SYMBOL);
+    }
+    placeSnakeOnMap();
 }
-
 
 void updateRunning(InputKeys input)
 {
     mapClear();
 
-    Point& snakePostition = SnakeParts.GetHead();
+    const Point& head = SnakeParts.GetHead();
     bool grow = false;
 
-    if (CurrentApple.x == snakePostition.x && CurrentApple.y == snakePostition.y) {
+    if (CurrentApple.x == head.x && CurrentApple.y == head.y) {
         ApplesEaten += 1;
         sfx.PlaySound(SOUND_APPLE);
         appleRemove();
@@ -40,10 +40,7 @@ void updateRunning(InputKeys input)
         sfx.PlaySound(frameCounter % 2 == 0 ? SOUND_STEP_RIGHT : SOUND_STEP_LEFT);
     }
 
-    frameCounter++;
-    if (frameCounter == 10) {
-        frameCounter = 0;
-    }
+    frameCounter = (frameCounter + 1) % 10;
 
     snakeMove(input, grow);
 

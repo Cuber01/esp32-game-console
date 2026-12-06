@@ -38,12 +38,7 @@ char mapGet(int8_t x, int8_t y)
 
 bool IsInBounds(int8_t x, int8_t y)
 {
-    // y is offset from the top by "apples: x" si
-    if (x < MAP_WIDTH && y < MAP_HEIGHT && y > 0 && x > -1)
-    {
-        return true;
-    }
-    return false;
+    return (x >= 0 && x < MAP_WIDTH && y >= 0 && y < MAP_HEIGHT);
 }
 
 bool IsInBounds(Point p)

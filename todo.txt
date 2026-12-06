@@ -7,7 +7,7 @@ X fix apples spawning on snake
 X do rendering on antoher thread or find other way to take input without it getting delayed by delay()
 X write driver
 X remove arduino dependencies
-- add sound
+X add sound
 - order better buttons
 - figure out how to minimize everything and fit into a case
 - polish the game:
@@ -15,6 +15,8 @@ X remove arduino dependencies
     X make it impossible for snake head to move into its neck itself
     ~ screen wrap
     - game over screen & restart
+- fix sound
+- add battery
 
 Driver info:
 - we use 4-line SPI (hardwired by producer)
