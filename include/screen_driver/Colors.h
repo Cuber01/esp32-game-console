@@ -5,6 +5,7 @@
 #define RED 0xe143
 #define BLUE 0x13bc
 #define YELLOW 0xf7e0
+#define DARK_GREEN  0x24e8
 #define MAGENTA 0xf81e
 #define CYAN 0x07fc
 #define WHITE 0xffff

@@ -16,10 +16,10 @@ int frameDelay = 100;
 ST7789 gfx = ST7789();
 
 void renderFrame() {
-    gfx.DrawText(0, 0, "APPLES: ");
+    gfx.DrawText(0, 4, "APPLES: ");
     char applesBuffer[8];
     sprintf(applesBuffer, "%d", ApplesEaten);
-    gfx.DrawText(72, 0, applesBuffer);
+    gfx.DrawText(72, 4, applesBuffer);
 
     gfx.DrawRect(0, MAP_BLOCK_SIZE, SCREEN_WIDTH, SCREEN_HEIGHT - MAP_BLOCK_SIZE, WHITE);
     for (int y = 0; y < MAP_HEIGHT; y++)
@@ -30,7 +30,7 @@ void renderFrame() {
             if (cell == APPLE_SYMBOL) {
                 gfx.DrawRect(x * MAP_BLOCK_SIZE, (y + 1) * MAP_BLOCK_SIZE, MAP_BLOCK_SIZE, MAP_BLOCK_SIZE, RED);
             } else if (cell == SNAKE_HEAD_SYMBOL) {
-                gfx.DrawRect(x * MAP_BLOCK_SIZE, (y + 1) * MAP_BLOCK_SIZE, MAP_BLOCK_SIZE, MAP_BLOCK_SIZE, BLUE);
+                gfx.DrawRect(x * MAP_BLOCK_SIZE, (y + 1) * MAP_BLOCK_SIZE, MAP_BLOCK_SIZE, MAP_BLOCK_SIZE, DARK_GREEN);
             } else if (cell == SNAKE_SYMBOL) {
                 gfx.DrawRect(x * MAP_BLOCK_SIZE, (y + 1) * MAP_BLOCK_SIZE, MAP_BLOCK_SIZE, MAP_BLOCK_SIZE, GREEN);
             }
