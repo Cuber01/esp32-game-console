@@ -26,9 +26,12 @@ void renderFrame() {
     {
         for (int x = 0; x < MAP_WIDTH; x++)
         {
-            if (mapGet(x, y) == APPLE_SYMBOL) {
+            char cell = mapGet(x, y);
+            if (cell == APPLE_SYMBOL) {
                 gfx.DrawRect(x * MAP_BLOCK_SIZE, (y + 1) * MAP_BLOCK_SIZE, MAP_BLOCK_SIZE, MAP_BLOCK_SIZE, RED);
-            } else if (mapGet(x, y) == SNAKE_SYMBOL) {
+            } else if (cell == SNAKE_HEAD_SYMBOL) {
+                gfx.DrawRect(x * MAP_BLOCK_SIZE, (y + 1) * MAP_BLOCK_SIZE, MAP_BLOCK_SIZE, MAP_BLOCK_SIZE, BLUE);
+            } else if (cell == SNAKE_SYMBOL) {
                 gfx.DrawRect(x * MAP_BLOCK_SIZE, (y + 1) * MAP_BLOCK_SIZE, MAP_BLOCK_SIZE, MAP_BLOCK_SIZE, GREEN);
             }
         }

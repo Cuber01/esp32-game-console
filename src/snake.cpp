@@ -6,19 +6,28 @@
 #include "controller.h"
 
 FixedCircularQueue<Point, MAX_SNAKES> SnakeParts = FixedCircularQueue<Point, MAX_SNAKES>();
+static InputKeys current_direction = INPUT_NONE;
 
 bool snakeCollision(Point& nextPos);
 
 void placeSnakeOnMap()
 {
-    for (std::size_t i = 1; i < SnakeParts.Size(); i++) {
+    for (std::size_t i = 0; i < SnakeParts.Size(); i++) {
         const Point& point = SnakeParts[i];
         mapSet(point.x, point.y, SNAKE_SYMBOL);
+    }
+
+    if (SnakeParts.Size() > 0) {
+        const Point& head = SnakeParts.GetHead();
+        mapSet(head.x, head.y, SNAKE_HEAD_SYMBOL);
     }
 }
 
 void snakeInit()
 {
+    SnakeParts = FixedCircularQueue<Point, MAX_SNAKES>();
+    current_direction = INPUT_NONE;
+
     SnakeParts.PushHead((Point){.x = 1, .y = 3});
     SnakeParts.PushHead((Point){.x = 2, .y = 3});
     SnakeParts.PushHead((Point){.x = 3, .y = 3});
@@ -51,7 +60,7 @@ void snakePerformMove(Point& nextPos, const int8_t x, const int8_t y) {
 
 void snakeMove(InputKeys direction, bool grow)
 {
-    static InputKeys current_direction = INPUT_NONE;
+
 
     Point nextPosition = SnakeParts.GetHead();
 

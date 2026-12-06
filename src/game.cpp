@@ -47,6 +47,16 @@ void updateRunning(InputKeys input)
     draw();
 }
 
+void gameReset()
+{
+    ApplesEaten = 0;
+    frameCounter = 0;
+    mapClear();
+    snakeInit();
+    createApple(calculateApplePos());
+    gameState = GAME_STATE_START;
+}
+
 void gameLoop()
 {
     InputKeys key = ControllerGetLastKeyPressed();
@@ -54,7 +64,7 @@ void gameLoop()
         case GAME_STATE_START: {
             draw();
 
-            if (key != INPUT_NONE) {
+            if (key != INPUT_NONE && key != INPUT_PRESS) {
                 gameState = GAME_STATE_RUNNING;
                 updateRunning(key);
             }
@@ -69,7 +79,7 @@ void gameLoop()
 
         case GAME_STATE_DIED: {
             if (key == INPUT_PRESS) {
-                // RESTART GAME
+                gameReset();
             }
             break;
         }
@@ -80,8 +90,7 @@ void gameInit()
 {
     sfx.Init();
     ControllerInit();
-    snakeInit();
-    createApple(calculateApplePos());
+    gameReset();
 }
 
 void EndGame() {
