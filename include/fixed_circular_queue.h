@@ -23,7 +23,12 @@ public:
 
     void PushHead(const T& value) {
         assert(count < N && "Snake overflow");
-        head = (head + 1) % N;
+        if (count == 0) {
+            head = 0;
+            tail = 0;
+        } else {
+            head = (head + 1) % N;
+        }
         data[head] = value;
         count++;
     }
@@ -35,10 +40,12 @@ public:
     }
 
     T& GetHead() noexcept {
+        assert(count > 0 && "Queue is empty");
         return data[head];
     }
 
     T& GetTail() noexcept {
+        assert(count > 0 && "Queue is empty");
         return data[tail];
     }
 
