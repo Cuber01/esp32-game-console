@@ -13,9 +13,9 @@ X add sound
 - polish the game:
     ~ multiple apples
     X make it impossible for snake head to move into its neck itself
-    ~ screen wrap
-    - game over screen & restart
-- fix sound
+    X screen wrap
+    X game over screen & restart
+X fix sound
 - add battery
 
 Driver info:
