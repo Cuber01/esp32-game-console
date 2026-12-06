@@ -44,19 +44,28 @@ void Buzzer::Init() {
     xTaskCreate(&Buzzer::workerTask, "BuzzerTask", 2048, this, 5, nullptr);
 }
 
-void Buzzer::PlaySound(SoundEffect sfx) {
+void Buzzer::PlaySound(SoundEffect sfx, SoundPriority priority) {
+    if (isPlaying && priority < activePriority) {
+        return;
+    }
+
+    if (priority > activePriority) {
+        xQueueReset(soundQueue);
+    }
+
+    activePriority = priority;
+    isPlaying = true;
     xQueueSend(soundQueue, &sfx, 0);
 }
 
 void Buzzer::workerTask(void *pvParameters) {
-    // Recover the class instance pointer
     Buzzer *self = static_cast<Buzzer *>(pvParameters);
     SoundEffect currentSfx;
 
     while (true) {
         if (xQueueReceive(self->soundQueue, &currentSfx, portMAX_DELAY) == pdTRUE) {
             for (size_t index = 0; index < currentSfx.Length; index++) {
-                // If there's a new sound, stop playing old one
+                // If a valid new sound arrived, stop playing the current one
                 if (uxQueueMessagesWaiting(self->soundQueue) > 0) {
                     break;
                 }
@@ -75,10 +84,11 @@ void Buzzer::workerTask(void *pvParameters) {
                 vTaskDelay(pdMS_TO_TICKS(dur));
             }
 
-            // If no more sounds, set duration to 0 so nothing is played
             if (uxQueueMessagesWaiting(self->soundQueue) == 0) {
                 ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, 0);
                 ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
+                self->isPlaying = false;
+                self->activePriority = SOUND_PRIORITY_LOW;
             }
         }
     }

@@ -1,5 +1,7 @@
 #ifndef ESP32_GAME_CONSOLE_BUZZER_H
 #define ESP32_GAME_CONSOLE_BUZZER_H
+#include <atomic>
+
 #include "driver/ledc.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -61,17 +63,25 @@ const SoundEffect SOUND_STEP_RIGHT = {
 
 #define BUZZER_PIN 4
 
+enum SoundPriority : uint8_t {
+    SOUND_PRIORITY_LOW    = 0,
+    SOUND_PRIORITY_NORMAL = 1,
+    SOUND_PRIORITY_HIGH   = 2
+};
+
 class Buzzer {
-    esp_timer_handle_t soundTimer = nullptr;
-    QueueHandle_t soundQueue = nullptr;
-
-    static void stopSoundCallback(void *arg);
-
 public:
     void Init();
+    void PlaySound(SoundEffect sfx, SoundPriority priority);
 
+private:
+    static void stopSoundCallback(void *arg);
     static void workerTask(void *pvParameters);
-    void PlaySound(SoundEffect sfx);
+
+    esp_timer_handle_t soundTimer = nullptr;
+    QueueHandle_t soundQueue = nullptr;
+    std::atomic<bool> isPlaying{false};
+    std::atomic<uint8_t> activePriority{SOUND_PRIORITY_LOW};
 };
 
 #endif //ESP32_GAME_CONSOLE_BUZZER_H

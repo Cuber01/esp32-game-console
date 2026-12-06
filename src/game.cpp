@@ -32,12 +32,12 @@ void updateRunning(InputKeys input)
 
     if (CurrentApple.x == head.x && CurrentApple.y == head.y) {
         ApplesEaten += 1;
-        sfx.PlaySound(SOUND_APPLE);
+        sfx.PlaySound(SOUND_APPLE, SOUND_PRIORITY_NORMAL);
         appleRemove();
         createApple(calculateApplePos());
         grow = true;
     } else {
-        sfx.PlaySound(frameCounter % 2 == 0 ? SOUND_STEP_RIGHT : SOUND_STEP_LEFT);
+        sfx.PlaySound(frameCounter % 2 == 0 ? SOUND_STEP_RIGHT : SOUND_STEP_LEFT, SOUND_PRIORITY_LOW);
     }
 
     frameCounter = (frameCounter + 1) % 10;
@@ -95,7 +95,7 @@ void gameInit()
 
 void EndGame() {
     gameState = GAME_STATE_DIED;
-    sfx.PlaySound(SOUND_DEATH);
+    sfx.PlaySound(SOUND_DEATH, SOUND_PRIORITY_HIGH);
 }
 
 
